@@ -4,15 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import SearchPalette from "./SearchPalette";
 import { cached, Meta } from "@/lib/api";
+import { useLang } from "@/lib/lang-context";
+import { useT } from "@/lib/i18n";
 
-const NAV = [
-  { href: "/", label: "Beranda" },
-  { href: "/peta", label: "Peta Prediksi" },
-  { href: "/bandingkan", label: "Bandingkan" },
-  { href: "/metodologi", label: "Metodologi" },
-  { href: "/unduh", label: "Unduh" },
-  { href: "/tentang", label: "Tentang" },
-];
 type Theme = "light" | "dark" | "system";
 
 function applyTheme(t: Theme) {
@@ -36,6 +30,8 @@ function Logo() {
 
 export default function Header() {
   const path = usePathname();
+  const { lang, setLang } = useLang();
+  const t = useT(lang);
   const [theme, setTheme] = useState<Theme>("system");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -59,38 +55,60 @@ export default function Header() {
     setTheme(n); localStorage.setItem("theme", n); applyTheme(n);
   };
 
+  const NAV = [
+    { href: "/", label: t.nav_home },
+    { href: "/peta", label: t.nav_map },
+    { href: "/bandingkan", label: t.nav_compare },
+    { href: "/metodologi", label: t.nav_method },
+    { href: "/unduh", label: t.nav_download },
+    { href: "/tentang", label: t.nav_about },
+  ];
+
   return (
     <>
       <div role="note" className="ribbon">
-        {meta?.status === "nyata" ? "◆ Data nyata. Proyeksi adalah penanda awal untuk ditelusuri, bukan penilaian kinerja." : meta?.status === "campuran" ? `◆ ${meta.label}. Lihat penanda sumber pada tiap indikator. Proyeksi adalah penanda awal, bukan penilaian kinerja.` : "◆ Data dummy untuk pengembangan — bukan data resmi. Proyeksi adalah penanda awal untuk ditelusuri, bukan penilaian kinerja."}
+        {meta?.status === "nyata"
+          ? t.ribbon_real
+          : meta?.status === "campuran"
+          ? t.ribbon_mixed(meta.label)
+          : t.ribbon_dummy}
       </div>
-    <header className={"site-header" + (scrolled ? " scrolled" : "")}>
-      <div className="nav-row">
-        <Link href="/" style={{ color: "inherit", textDecoration: "none" }} className="flex items-center gap-3" aria-label="RANAU – Beranda">
-          <Logo />
-          <span style={{ lineHeight: 1.1 }}>
-            <strong style={{ fontFamily: "var(--font-display)", fontSize: 21, fontWeight: 800, letterSpacing: ".14em", display: "block", color: "var(--fg)" }}>RANAU</strong>
-            <span className="nav-tag" style={{ fontSize: 11.5, color: "var(--muted)", letterSpacing: ".01em" }}>Prediksi &amp; Estimasi Kewilayahan · Provinsi Lampung</span>
-          </span>
-        </Link>
-        <nav aria-label="Navigasi utama" className="nav-main">
-          {NAV.map((n) => {
-            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
-            return <Link key={n.href} href={n.href} className="nav-link" aria-current={active ? "page" : undefined}>{n.label}</Link>;
-          })}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <button onClick={() => setOpen(true)} className="hbtn" aria-label="Cari wilayah (Ctrl K)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            Cari <kbd style={{ fontSize: 10.5, opacity: .75, border: "1px solid rgba(255,255,255,.35)", borderRadius: 5, padding: "0 5px" }}>Ctrl K</kbd>
-          </button>
-          <button onClick={cycle} className="hbtn" aria-label={`Tema: ${theme}. Klik untuk mengganti`}>
-            <span aria-hidden>{theme === "dark" ? "☾" : theme === "light" ? "☀" : "◐"}</span> {theme === "light" ? "Terang" : theme === "dark" ? "Gelap" : "Sistem"}
-          </button>
+      <header className={"site-header" + (scrolled ? " scrolled" : "")}>
+        <div className="nav-row">
+          <Link href="/" style={{ color: "inherit", textDecoration: "none" }} className="flex items-center gap-3" aria-label={t.nav_home_aria}>
+            <Logo />
+            <span style={{ lineHeight: 1.1 }}>
+              <strong style={{ fontFamily: "var(--font-display)", fontSize: 21, fontWeight: 800, letterSpacing: ".14em", display: "block", color: "var(--fg)" }}>RANAU</strong>
+              <span className="nav-tag" style={{ fontSize: 11.5, color: "var(--muted)", letterSpacing: ".01em" }}>{t.header_subtitle}</span>
+            </span>
+          </Link>
+          <nav aria-label="Navigasi utama" className="nav-main">
+            {NAV.map((n) => {
+              const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+              return <Link key={n.href} href={n.href} className="nav-link" aria-current={active ? "page" : undefined}>{n.label}</Link>;
+            })}
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <button onClick={() => setOpen(true)} className="hbtn" aria-label={t.header_search_aria}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              {t.header_search} <kbd style={{ fontSize: 10.5, opacity: .75, border: "1px solid rgba(255,255,255,.35)", borderRadius: 5, padding: "0 5px" }}>Ctrl K</kbd>
+            </button>
+            <button onClick={cycle} className="hbtn" aria-label={`${lang === "id" ? "Tema" : "Theme"}: ${theme}. ${lang === "id" ? "Klik untuk mengganti" : "Click to change"}`}>
+              <span aria-hidden>{theme === "dark" ? "☾" : theme === "light" ? "☀" : "◐"}</span>
+              {" "}{theme === "light" ? t.header_theme_light : theme === "dark" ? t.header_theme_dark : t.header_theme_system}
+            </button>
+            <button
+              onClick={() => setLang(lang === "id" ? "en" : "id")}
+              className="hbtn"
+              aria-label={t.header_lang_aria}
+              style={{ fontWeight: 700, letterSpacing: ".04em", minWidth: 36 }}
+            >
+              {t.lang_switch}
+            </button>
+          </div>
         </div>
-      </div>
-      {open && <SearchPalette onClose={() => setOpen(false)} />}
-    </header>
+        {open && <SearchPalette onClose={() => setOpen(false)} />}
+      </header>
     </>
   );
 }
