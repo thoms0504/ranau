@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
   title: { default: "RANAU – Prediksi dan Estimasi Kewilayahan Lampung", template: "%s · RANAU" },
@@ -17,10 +18,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="min-h-screen flex flex-col">
-        <a href="#konten" className="skip-link">Lompat ke konten</a>
-        <Header />
-        <main id="konten" className="flex-1" tabIndex={-1}>{children}</main>
-        <Footer />
+        <Providers>
+          <a href="#konten" className="skip-link">Skip to content / Lompat ke konten</a>
+          <Header />
+          <main id="konten" className="flex-1" tabIndex={-1}>{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
