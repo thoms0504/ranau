@@ -365,7 +365,7 @@ export default function PetaPage() {
                               const tn = d != null ? tone(r.direction, d) : "neutral";
                               return (
                                 <button key={r.indicator} className="prof-row" onClick={() => { setInd(r.indicator); setTab("layer"); }} title={lang === "id" ? "Tampilkan indikator ini di peta" : "Show this indicator on the map"}>
-                                  <span style={{ flex: 1, textAlign: "left", fontSize: 13 }}>{r.name} <span style={{ color: "var(--muted)", fontSize: 11 }}>{r.agg === "jumlah" ? "Σ" : "x̄"}</span></span>
+                                  <span style={{ flex: 1, textAlign: "left", fontSize: 13 }}>{indName({ id: r.indicator, name: r.name }, lang)} <span style={{ color: "var(--muted)", fontSize: 11 }}>{r.agg === "jumlah" ? "Σ" : "x̄"}</span></span>
                                   <span style={{ textAlign: "right" }}>
                                     <strong style={{ fontSize: 14 }}>{fmt(r.value, r.unit)}</strong>
                                     {d != null && Math.abs(d) > 1e-9 && <span style={{ display: "block", fontSize: 11, color: tn === "good" ? "var(--good)" : tn === "bad" ? "var(--bad)" : "var(--muted)" }}>{d > 0 ? "▲" : "▼"} {fmtDelta(d, r.unit)}</span>}
@@ -384,7 +384,7 @@ export default function PetaPage() {
                     })()}
                     {profile.items.filter((i) => i.aux).map((r) => (
                       <div key={r.indicator} className="card-flat" style={{ padding: "8px 12px", display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                        <span>{r.name} <span style={{ color: "var(--muted)", fontSize: 11 }}>{r.agg === "jumlah" ? "Σ" : "x̄"}</span></span><strong>{fmt(r.value, r.unit)}</strong>
+                        <span>{indName({ id: r.indicator, name: r.name }, lang)} <span style={{ color: "var(--muted)", fontSize: 11 }}>{r.agg === "jumlah" ? "Σ" : "x̄"}</span></span><strong>{fmt(r.value, r.unit)}</strong>
                       </div>
                     ))}
                   </>
